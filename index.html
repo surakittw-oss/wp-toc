@@ -143,12 +143,9 @@ textarea::placeholder{color:var(--tx3);font-size:13px}
 
 .btng-section{max-width:1280px;margin:0 auto;padding:24px 20px 48px}
 .link-section .page{padding:24px 20px 48px}
-.link-hit{background:rgba(52,199,89,0.12);border:1px solid rgba(52,199,89,0.3);border-radius:8px;padding:7px 11px;display:flex;align-items:center;gap:9px;font-size:12px}
-.link-hit-txt{flex:1;color:var(--tx)}
-.link-hit-n{font-family:var(--mono);font-size:10px;color:var(--green);background:rgba(52,199,89,0.15);padding:2px 7px;border-radius:5px}
-.link-miss{background:rgba(230,34,39,0.07);border:1px solid var(--red-bd);border-radius:8px;padding:7px 11px;display:flex;align-items:center;gap:9px;font-size:12px}
-.link-miss-txt{flex:1;color:var(--tx2)}
-.link-miss-n{font-family:var(--mono);font-size:10px;color:var(--red);background:var(--red-bg);padding:2px 7px;border-radius:5px}
+.album-prev-wrap{border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:#fff;margin-bottom:14px}
+.album-prev{display:block;width:100%;height:auto;aspect-ratio:5/4;max-height:560px;border:0;background:#fff}
+.album-warn{background:rgba(230,34,39,0.07);border:1px solid var(--red-bd);border-radius:8px;padding:7px 11px;font-size:12px;color:var(--tx2);margin-top:10px}
 .btng-grid{display:grid;grid-template-columns:1fr 1fr}
 .btng-left{padding:20px 22px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:14px}
 .btng-right{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
@@ -333,8 +330,8 @@ button:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
     <span class="tool-tab-desc">สร้างปุ่ม HTML สำหรับ WordPress</span>
   </button>
   <button class="tool-tab" id="tool-tab-link" onclick="switchTool('link')">
-    <span class="tool-tab-name">Link Inserter</span>
-    <span class="tool-tab-desc">ฝัง link หลายจุดในบทความครั้งเดียว</span>
+    <span class="tool-tab-name">Photo Album</span>
+    <span class="tool-tab-desc">สร้างอัลบั้มภาพเลื่อนดู + ขยายภาพ</span>
   </button>
 </div>
 
@@ -494,72 +491,64 @@ button:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
   </div>
 </div>
 
-<!-- LINK INSERTER -->
+<!-- PHOTO ALBUM (ใช้ container .link-section เดิม เพื่อไม่กระทบ CSS/สลับ tab) -->
 <div class="link-section" style="display:none">
   <div class="page">
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="card has-foot">
         <div class="card-head">
           <span class="card-title">Input</span>
-          <span id="link-count" style="font-family:var(--mono);font-size:10px;color:var(--tx3)">0 link</span>
+          <span id="album-count" style="font-family:var(--mono);font-size:10px;color:var(--tx3)">0 ภาพ</span>
         </div>
         <div class="card-body">
           <div style="display:flex;flex-direction:column;gap:6px">
-            <div class="lbl">บทความ (HTML จาก WordPress)</div>
-            <textarea id="link-article" placeholder="วางบทความทั้งหมดที่นี่..." oninput="onLinkInput()"></textarea>
-            <div class="char-row"><span id="link-char">0 ตัวอักษร</span><span>วาง HTML ได้เลย</span></div>
+            <div class="lbl">ภาพ — วาง &lt;img&gt; จาก WordPress หรือ URL ภาพ (1 บรรทัด = 1 ภาพ)</div>
+            <textarea id="album-input" style="min-height:220px" placeholder="รองรับ 2 แบบ (ผสมกันได้)&#10;&#10;1) &lt;img&gt; จาก Classic Editor (แท็บ Text)&#10;&lt;img class=&quot;alignnone size-full wp-image-123&quot; src=&quot;https://thestandard.co/wp-content/uploads/2026/12/photo-1.jpg&quot; alt=&quot;...&quot; width=&quot;850&quot; height=&quot;567&quot; /&gt;&#10;&#10;2) URL ภาพ&#10;https://thestandard.co/wp-content/uploads/2026/12/photo-2.jpg" oninput="onAlbumInput()"></textarea>
+            <div class="char-row"><span id="album-detail">0 ภาพ</span><span>ข้อความอื่นจะถูกข้าม</span></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:6px">
-            <div class="lbl">รายการ link — 1 บรรทัด = 1 link</div>
-            <textarea id="link-pairs" style="min-height:160px" placeholder="รองรับ 2 รูปแบบ:&#10;&#10;ข้อความ: https://example.com&#10;ข้อความ | https://example.com&#10;&#10;ตัวอย่าง&#10;Turkey Gears Up To Host IMF-World Bank Meetings: https://www.imf.org/en/News/Articles/2015/09/28/04/53/sonew071009a&#10;MICE ไม่ได้แปลว่าหนู: https://elibrary.tceb.or.th/th/Publication/5750" oninput="onLinkInput()"></textarea>
-            <div class="char-row"><span id="link-pairs-count">0 คู่</span><span>คั่นด้วย : หรือ |</span></div>
+            <div class="lbl">คำอธิบายภาพ (alt) — ใช้กับภาพที่ไม่มี alt</div>
+            <input type="text" id="album-alt" class="fi" placeholder="เช่น ชื่อข่าว (ระบบเติมเลขลำดับต่อท้ายให้)" oninput="onAlbumInput()" style="width:100%">
           </div>
-          <div class="toggle-row">
-            <span class="lbl" style="margin-bottom:0">ใส่ link เฉพาะครั้งแรกที่เจอ</span>
-            <label class="toggle-sw">
-              <input type="checkbox" id="link-first-only" checked>
+          <label class="toggle-row">
+            <span class="lbl" style="margin-bottom:0">ตัดภาพซ้ำออก</span>
+            <span class="toggle-sw">
+              <input type="checkbox" id="album-dedupe" checked onchange="onAlbumInput()">
               <span class="toggle-slider"></span>
-            </label>
-          </div>
-          <div class="toggle-row">
-            <span class="lbl" style="margin-bottom:0">เปิดใน tab ใหม่ (target="_blank")</span>
-            <label class="toggle-sw">
-              <input type="checkbox" id="link-new-tab" checked>
-              <span class="toggle-slider"></span>
-            </label>
-          </div>
-      </div>
-      <div class="btn-sticky-wrap">
-            <button class="btn-gen" id="btn-link-gen" disabled onclick="generateLinks()">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              ฝัง Link ทั้งหมด
-            </button>
-            <button class="btn-clear" id="btn-link-clear" onclick="clearLinks()" aria-label="Clear ทั้งหมด" title="Clear ทั้งหมด">
-              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-              <span class="btn-lbl">Clear ทั้งหมด</span>
-            </button>
-          </div>
+            </span>
+          </label>
+        </div>
+        <div class="btn-sticky-wrap">
+          <button class="btn-gen" id="btn-album-gen" disabled onclick="generateAlbum()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            สร้างอัลบั้ม
+          </button>
+          <button class="btn-clear" id="btn-album-clear" style="display:none" onclick="clearAlbum()" aria-label="Clear ทั้งหมด" title="Clear ทั้งหมด">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+            <span class="btn-lbl">Clear ทั้งหมด</span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="out-card">
+    <div class="out-card" id="album-out-card" style="scroll-margin-top:64px">
       <div class="card-head">
         <span class="card-title">Output</span>
-        <button class="btn-cp" id="btn-link-copy" style="display:none" onclick="copyLinkOutput()">
+        <button class="btn-cp" id="btn-album-copy" style="display:none" onclick="copyAlbumOutput()">
           <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-          Copy บทความ
+          Copy Code
         </button>
       </div>
-      <div class="out-body" id="link-output-body">
+      <div class="out-body" id="album-output-body">
         <div class="empty">
-          <div class="empty-icon">🔗</div>
-          <div>วางบทความ + รายการ link</div>
-          <small>จากนั้นกด ฝัง Link ทั้งหมด</small>
+          <div class="empty-icon">🖼️</div>
+          <div>วาง &lt;img&gt; หรือ URL ภาพ</div>
+          <small>จากนั้นกด สร้างอัลบั้ม</small>
         </div>
       </div>
-      <div class="status-bar" id="link-status-bar" style="display:none">
-        <span><span class="status-dot"></span><span id="link-status-text">พร้อมใช้งาน</span></span>
-        <span id="link-status-detail" style="color:var(--tx2)">—</span>
+      <div class="status-bar" id="album-status-bar" style="display:none">
+        <span><span class="status-dot"></span><span id="album-status-text">พร้อมใช้งาน</span></span>
+        <span id="album-status-detail" style="color:var(--tx2)">—</span>
       </div>
     </div>
   </div>
@@ -946,123 +935,185 @@ document.getElementById('cat-grid').addEventListener('click', function(e){
   showH2Preview()
 })
 
-// ══════════ LINK INSERTER ══════════
-let linkPairs = []
-let linkResult = ''
+// ══════════ PHOTO ALBUM ══════════
+// script ของอัลบั้ม (ตามต้นแบบ ts-album) — เก็บเป็น String.raw เพื่อไม่ให้ \n ใน CSS ถูกแปลง
+const ALBUM_SCRIPT = String.raw`(function(){
+if(!document.getElementById('ts-album-css')){
+var css=[
+'.ts-album{margin:1.5em 0!important}',
+'.ts-album p{margin:0}',
+'.ts-album .ts-main{position:relative!important;touch-action:pan-y;user-select:none;background:#000;border-radius:8px;overflow:hidden;margin:0!important}',
+'.ts-album .ts-main img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:3/2;object-fit:contain;margin:0!important;padding:0!important;border:0!important;cursor:zoom-in}',
+'.ts-album .ts-count{position:absolute!important;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff!important;font:13px/1.7 sans-serif!important;padding:0 10px;border-radius:12px;z-index:2}',
+'.ts-album .ts-btn{position:absolute!important;top:50%!important;transform:translateY(-50%);width:44px!important;height:44px!important;min-width:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.55)!important;color:#fff!important;font:24px/44px sans-serif!important;text-align:center;padding:0!important;cursor:pointer;z-index:2;box-shadow:none!important}',
+'.ts-album .ts-btn:hover{background:rgba(0,0,0,.75)!important}',
+'.ts-album .ts-prev{left:10px!important;right:auto!important}',
+'.ts-album .ts-next{right:10px!important;left:auto!important}',
+'.ts-album .ts-track{display:flex!important;gap:6px;overflow-x:auto;margin:8px 0 0!important;padding:0 0 4px!important;scroll-snap-type:x proximity;scrollbar-width:thin}',
+'.ts-album .ts-item{flex:0 0 96px!important;width:96px!important;cursor:pointer;scroll-snap-align:start;border-radius:6px;overflow:hidden;opacity:.5;outline:2px solid transparent;outline-offset:-2px}',
+'.ts-album .ts-item.on{opacity:1;outline-color:#111}',
+'.ts-album .ts-item img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:3/2;object-fit:cover;margin:0!important;padding:0!important;border:0!important}',
+'.ts-album [role=button]:focus-visible,.ts-album .ts-btn:focus-visible{outline:3px solid #2684ff;outline-offset:2px}',
+'@media(max-width:600px){.ts-album .ts-main img{aspect-ratio:4/3}.ts-album .ts-btn{width:40px!important;height:40px!important;font-size:22px!important;line-height:40px!important}.ts-album .ts-item{flex-basis:72px!important;width:72px!important}}',
+'.ts-lb{position:fixed!important;inset:0;z-index:99999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}',
+'.ts-lb img{max-width:94vw!important;max-height:86vh!important;width:auto!important;height:auto!important;object-fit:contain;margin:0!important}',
+'.ts-lb-n{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#fff;font:14px/1.4 sans-serif}',
+'.ts-lb-b{position:absolute!important;width:44px!important;height:44px!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.18)!important;color:#fff!important;font:26px/44px sans-serif!important;text-align:center;padding:0!important;cursor:pointer;box-shadow:none!important}',
+'.ts-lb-x{top:12px;right:12px}.ts-lb-p{left:12px;top:50%;margin-top:-22px!important}.ts-lb-q{right:12px;top:50%;margin-top:-22px!important}'
+].join('\n');
+var st=document.createElement('style');st.id='ts-album-css';st.textContent=css;document.head.appendChild(st);
+}
+function srcOf(im){return im.getAttribute('data-lazy-src')||im.getAttribute('data-src')||im.getAttribute('src');}
+function setOf(im){return im.getAttribute('data-lazy-srcset')||im.getAttribute('data-srcset')||im.getAttribute('srcset');}
+function lightbox(imgs,start){
+var i=start,o=document.createElement('div'),im=document.createElement('img'),n=document.createElement('span'),prev=document.activeElement,ov=document.body.style.overflow,x0=null;
+o.className='ts-lb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','ดูภาพขยาย');n.className='ts-lb-n';
+function show(k){i=(k+imgs.length)%imgs.length;im.src=srcOf(imgs[i]);im.alt=imgs[i].alt;n.textContent=(i+1)+' / '+imgs.length;}
+function close(){document.removeEventListener('keydown',key);document.body.style.overflow=ov;o.remove();if(prev&&prev.focus)prev.focus();}
+function key(e){if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(i-1);else if(e.key==='ArrowRight')show(i+1);}
+function btn(t,c,l,f){var b=document.createElement('button');b.type='button';b.className='ts-lb-b '+c;b.textContent=t;b.setAttribute('aria-label',l);b.onclick=f;o.appendChild(b);return b;}
+o.appendChild(im);o.appendChild(n);
+var x=btn('×','ts-lb-x','ปิด',close);btn('‹','ts-lb-p','ภาพก่อนหน้า',function(){show(i-1);});btn('›','ts-lb-q','ภาพถัดไป',function(){show(i+1);});
+o.addEventListener('click',function(e){if(e.target===o)close();});
+o.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+o.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50)show(i+(d<0?1:-1));});
+document.addEventListener('keydown',key);document.body.style.overflow='hidden';document.body.appendChild(o);show(start);x.focus();
+}
+function init(){document.querySelectorAll('.ts-album').forEach(function(a){
+if(a.dataset.tsInit)return;a.dataset.tsInit='1';
+var imgs=[].slice.call(a.querySelectorAll('img')).filter(function(im){return !!srcOf(im);});if(!imgs.length)return;
+var m=document.createElement('div'),mi=document.createElement('img'),c=document.createElement('span'),tr=document.createElement('div'),cur=0,x0=null;
+m.className='ts-main';c.className='ts-count';c.setAttribute('aria-live','polite');tr.className='ts-track';
+m.appendChild(mi);m.appendChild(c);
+var items=imgs.map(function(im,k){
+var it=document.createElement('div');it.className='ts-item';it.tabIndex=0;it.setAttribute('role','button');it.setAttribute('aria-label','ดูภาพที่ '+(k+1));
+var ss=setOf(im);im.src=srcOf(im);if(ss){im.srcset=ss;im.sizes='(max-width:600px) 72px, 96px';}im.loading='lazy';
+it.appendChild(im);tr.appendChild(it);
+it.onclick=function(){show(k);};
+it.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show(k);}};
+return it;});
+a.textContent='';a.appendChild(m);a.appendChild(tr);
+function show(i,first){
+cur=(i+imgs.length)%imgs.length;var t=imgs[cur],ss=setOf(t);
+mi.alt=t.alt;
+if(ss){mi.sizes='(max-width:760px) 100vw, 760px';mi.srcset=ss;}else{mi.removeAttribute('srcset');}
+mi.src=srcOf(t);
+c.textContent=(cur+1)+' / '+imgs.length;
+items.forEach(function(x,k){x.classList.toggle('on',k===cur);});
+tr.scrollTo({left:items[cur].offsetLeft-tr.offsetLeft-(tr.clientWidth-items[cur].clientWidth)/2,behavior:first?'auto':'smooth'});
+}
+[['‹','ts-prev',-1,'ภาพก่อนหน้า'],['›','ts-next',1,'ภาพถัดไป']].forEach(function(b){
+var e=document.createElement('button');e.type='button';e.className='ts-btn '+b[1];e.textContent=b[0];e.setAttribute('aria-label',b[3]);
+e.onclick=function(){show(cur+b[2]);};m.appendChild(e);});
+m.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+m.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)show(cur+(d<0?1:-1));});
+mi.onclick=function(){lightbox(imgs,cur);};
+show(0,true);
+});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();`
+let albumImgs = []
+let albumResult = ''
 
-function parseLinkPairs(raw) {
-  return raw.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
-    let text = '', url = ''
-    // รูปแบบ 1: ข้อความ | URL
-    const p = line.indexOf('|')
-    if (p >= 0) {
-      text = line.slice(0, p).trim()
-      url  = line.slice(p + 1).trim()
+function parseAlbumInput(raw, alt, dedupe) {
+  // ลบ tag อื่นที่ไม่ใช่ <img> (เช่น <a href="ภาพใหญ่">, <p>, [caption]) เพื่อไม่ให้ URL ใน href ถูกนับซ้ำ
+  const txt = raw.replace(/<(?!img\b)[^>]*>/gi, ' ').replace(/\[\/?caption[^\]]*\]/gi, ' ')
+  const re = /<img\b[^>]*>|https?:\/\/[^\s"'<>]+/gi
+  const out = [], seen = new Set()
+  let m, dup = 0
+  while ((m = re.exec(txt))) {
+    const tok = m[0]
+    let tag, src
+    if (/^<img/i.test(tok)) {
+      const sm = tok.match(/\b(?:data-lazy-src|data-src|src)\s*=\s*["']([^"']+)["']/i)
+      if (!sm) continue
+      src = sm[1]
+      tag = tok.replace(/\s*\/?>$/, ' />')
+      // ไม่มี alt หรือ alt ว่าง → ใส่ alt ที่กรอก
+      if (alt) {
+        if (!/\balt\s*=/i.test(tag)) tag = tag.replace(/\s*\/>$/, ` alt="{ALT}" />`)
+        else tag = tag.replace(/\balt\s*=\s*(["'])\s*\1/i, 'alt="{ALT}"')
+      }
     } else {
-      // รูปแบบ 2: ข้อความ: URL — หา URL จากท้ายบรรทัด (URL มี : ในตัวเอง)
-      const m = line.match(/^(.*?)[:\uff1a]\s*(https?:\/\/\S+)\s*$/)
-      if (m) { text = m[1].trim(); url = m[2].trim() }
+      src = tok.replace(/[),.;]+$/, '')
+      tag = `<img src="${src}" alt="${alt ? '{ALT}' : ''}" />`
     }
-    if (!text || !url) return null
-    // ตัดวงเล็บที่ค้างท้ายข้อความ เช่น "ชื่อ (หมายเหตุ" -> "ชื่อ"
-    const open = (text.match(/\(/g) || []).length
-    const close = (text.match(/\)/g) || []).length
-    if (open > close) text = text.slice(0, text.lastIndexOf('(')).trim()
-    if (!text) return null
-    return { text, url }
-  }).filter(Boolean)
+    if (dedupe && seen.has(src)) { dup++; continue }
+    seen.add(src)
+    out.push(tag)
+  }
+  // เติมเลขลำดับให้ alt ที่กรอก (ตามตัวอย่าง: "ชื่อข่าว 1", "ชื่อข่าว 2")
+  const safeAlt = alt.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  return { imgs: out.map((t, i) => t.replace('{ALT}', `${safeAlt} ${i + 1}`)), dup }
 }
 
-function onLinkInput() {
-  const article = document.getElementById('link-article').value
-  const raw     = document.getElementById('link-pairs').value
-  linkPairs = parseLinkPairs(raw)
-  document.getElementById('link-char').textContent = article.length + ' ตัวอักษร'
-  document.getElementById('link-pairs-count').textContent = linkPairs.length + ' คู่'
-  document.getElementById('link-count').textContent = linkPairs.length + ' link'
-  document.getElementById('btn-link-gen').disabled = !(article.trim() && linkPairs.length)
-  document.getElementById('btn-link-clear').style.display =
-    (article.length || raw.length) ? 'flex' : 'none'
+function onAlbumInput() {
+  const raw = document.getElementById('album-input').value
+  const alt = document.getElementById('album-alt').value.trim()
+  const { imgs, dup } = parseAlbumInput(raw, alt, document.getElementById('album-dedupe').checked)
+  albumImgs = imgs
+  document.getElementById('album-count').textContent = imgs.length + ' ภาพ'
+  document.getElementById('album-detail').textContent = imgs.length + ' ภาพ' + (dup ? ` · ตัดซ้ำ ${dup}` : '')
+  document.getElementById('btn-album-gen').disabled = !imgs.length
+  document.getElementById('btn-album-clear').style.display = (raw.length || alt.length) ? 'flex' : 'none'
 }
 
-function generateLinks() {
-  const article = document.getElementById('link-article').value
-  if (!article.trim() || !linkPairs.length) return
-  const firstOnly = document.getElementById('link-first-only').checked
-  const newTab    = document.getElementById('link-new-tab').checked
+function buildAlbumCode(imgs) {
+  return '<div class="ts-album">\n' + imgs.join('\n') + '\n</div>\n<script>\n' + ALBUM_SCRIPT + '\n</scr' + 'ipt>'
+}
 
-  document.getElementById('link-status-bar').style.display = 'flex'
-  document.getElementById('link-status-text').textContent = 'กำลังฝัง Link...'
+function generateAlbum() {
+  onAlbumInput()
+  if (!albumImgs.length) return
+  const body = document.getElementById('album-output-body')
+  body.innerHTML = '<div class="empty"><div class="empty-icon">⟳</div><div>กำลังสร้างอัลบั้ม...</div></div>'
+  document.getElementById('album-status-bar').style.display = 'flex'
+  document.getElementById('album-status-text').textContent = 'กำลังสร้างอัลบั้ม...'
+  document.getElementById('btn-album-copy').style.display = 'none'
 
   setTimeout(() => {
-    let text = article
-    const safe = {}
-    let si = 0
-    // ป้องกัน: <a>...</a> เดิม, <h2>...</h2>, tag ทุกชนิด
-    text = text.replace(/<a\b[\s\S]*?<\/a>/gi, m => { const k=`\u0001S${si++}\u0001`; safe[k]=m; return k })
-    text = text.replace(/<h[1-6]\b[\s\S]*?<\/h[1-6]>/gi, m => { const k=`\u0001S${si++}\u0001`; safe[k]=m; return k })
-    text = text.replace(/<[^>]+>/g, m => { const k=`\u0001S${si++}\u0001`; safe[k]=m; return k })
-
-    const report = []
-    for (const { text: needle, url } of linkPairs) {
-      const esc = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      const re  = new RegExp(esc, firstOnly ? '' : 'g')
-      const before = text
-      const anchor = newTab
-        ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${needle}</a>`
-        : `<a href="${url}">${needle}</a>`
-      let count = 0
-      text = text.replace(re, () => { count++; return `\u0002${anchor}\u0002` })
-      // เอาเครื่องหมายกันซ้อนออก แล้วนับผล
-      if (count > 0) text = text.split('\u0002').join('')
-      else text = before
-      report.push({ needle, url, count })
-    }
-
-    for (const [k, v] of Object.entries(safe)) text = text.split(k).join(v)
-    linkResult = text
-
-    const hit  = report.filter(r => r.count > 0)
-    const miss = report.filter(r => r.count === 0)
-    const total = report.reduce((s, r) => s + r.count, 0)
-
-    document.getElementById('link-output-body').innerHTML = `
+    albumResult = buildAlbumCode(albumImgs)
+    const n = albumImgs.length
+    body.innerHTML = `
+      <div class="code-lbl">ตัวอย่างการแสดงผล</div>
+      <div class="album-prev-wrap"><iframe class="album-prev" id="album-prev" sandbox="allow-scripts" title="ตัวอย่างอัลบั้ม"></iframe></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <span class="code-lbl">บทความที่ฝัง Link แล้ว</span>
-        <button class="btn-cp" onclick="copyLinkOutput()"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button>
+        <span class="code-lbl" style="margin-bottom:0">Code สำหรับวางในแท็บ Text</span>
+        <button class="btn-cp" onclick="copyAlbumOutput()"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button>
       </div>
-      <div class="code-out">${escHtml(linkResult).replace(/\n/g,'<br>')}</div>
-      <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">
-        ${hit.map(r => `<div class="link-hit"><span class="link-hit-txt">${escHtml(r.needle)}</span><span class="link-hit-n">${r.count}\u00d7</span></div>`).join('')}
-        ${miss.map(r => `<div class="link-miss"><span class="link-miss-txt">${escHtml(r.needle)} — ไม่พบในบทความ</span><span class="link-miss-n">0</span></div>`).join('')}
-      </div>`
-
-    document.getElementById('btn-link-copy').style.display = 'flex'
-    document.getElementById('link-status-text').textContent = `\u2713 ฝัง Link แล้ว \u00b7 ${total} จุด`
-    document.getElementById('link-status-detail').textContent =
-      miss.length ? `${miss.length} รายการไม่พบ` : 'ครบทุกรายการ'
-    showToast(`\u2713 ฝัง Link แล้ว ${total} จุด!`)
+      <div class="code-out">${escHtml(albumResult).replace(/\n/g,'<br>')}</div>
+      ${n < 2 ? '<div class="album-warn">มีภาพเดียว — อัลบั้มควรมีอย่างน้อย 2 ภาพ</div>' : ''}`
+    document.getElementById('album-prev').srcdoc =
+      '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<style>body{margin:0;padding:12px;font-family:sans-serif;background:#fff}</style></head><body>' +
+      albumResult + '</body></html>'
+    document.getElementById('btn-album-copy').style.display = 'flex'
+    document.getElementById('album-status-text').textContent = `✓ Code พร้อมแล้ว · ${n} ภาพ`
+    document.getElementById('album-status-detail').textContent = 'วางในแท็บ Text ของ Classic Editor'
+    showToast(`✓ สร้างอัลบั้มแล้ว ${n} ภาพ!`)
+    if (window.matchMedia('(max-width:1024px)').matches)
+      document.getElementById('album-out-card').scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, 0)
 }
 
-function copyLinkOutput() {
-  navigator.clipboard.writeText(linkResult).then(() => showToast('Copied บทความแล้ว!'))
+function copyAlbumOutput() {
+  if (!albumResult) return
+  navigator.clipboard.writeText(albumResult).then(() => showToast('Copied Code อัลบั้มแล้ว!'))
 }
 
-function clearLinks() {
-  document.getElementById('link-article').value = ''
-  document.getElementById('link-pairs').value = ''
-  linkPairs = []; linkResult = ''
-  document.getElementById('link-char').textContent = '0 ตัวอักษร'
-  document.getElementById('link-pairs-count').textContent = '0 คู่'
-  document.getElementById('link-count').textContent = '0 link'
-  document.getElementById('btn-link-gen').disabled = true
-  document.getElementById('btn-link-clear').style.display = 'none'
-  document.getElementById('btn-link-copy').style.display = 'none'
-  document.getElementById('link-status-bar').style.display = 'none'
-  document.getElementById('link-output-body').innerHTML =
-    '<div class="empty"><div class="empty-icon">\ud83d\udd17</div><div>วางบทความ + รายการ link</div><small>จากนั้นกด ฝัง Link ทั้งหมด</small></div>'
-  document.getElementById('link-article').focus()
+function clearAlbum() {
+  document.getElementById('album-input').value = ''
+  document.getElementById('album-alt').value = ''
+  albumImgs = []; albumResult = ''
+  document.getElementById('album-count').textContent = '0 ภาพ'
+  document.getElementById('album-detail').textContent = '0 ภาพ'
+  document.getElementById('btn-album-gen').disabled = true
+  document.getElementById('btn-album-clear').style.display = 'none'
+  document.getElementById('btn-album-copy').style.display = 'none'
+  document.getElementById('album-status-bar').style.display = 'none'
+  document.getElementById('album-output-body').innerHTML =
+    '<div class="empty"><div class="empty-icon">🖼️</div><div>วาง &lt;img&gt; หรือ URL ภาพ</div><small>จากนั้นกด สร้างอัลบั้ม</small></div>'
+  document.getElementById('album-input').focus()
 }
 
 // DARK MODE

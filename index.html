@@ -985,6 +985,8 @@ var imgs=[].slice.call(a.querySelectorAll('img')).filter(function(im){return !!s
 var m=document.createElement('div'),mi=document.createElement('img'),c=document.createElement('span'),tr=document.createElement('div'),cur=0,x0=null;
 m.className='ts-main';c.className='ts-count';c.setAttribute('aria-live','polite');tr.className='ts-track';
 m.appendChild(mi);m.appendChild(c);
+var rc={},rb=null,rn=0;imgs.forEach(function(im){var w=+im.getAttribute('width'),h=+im.getAttribute('height');if(w&&h&&w>=h){var k=w+'/'+h;rc[k]=(rc[k]||0)+1;if(rc[k]>rn){rn=rc[k];rb=k;}}});
+if(rb)mi.style.aspectRatio=rb;else mi.addEventListener('load',function f(){if(mi.naturalHeight&&mi.naturalWidth>=mi.naturalHeight)mi.style.aspectRatio=mi.naturalWidth+'/'+mi.naturalHeight;mi.removeEventListener('load',f);});
 var items=imgs.map(function(im,k){
 var it=document.createElement('div');it.className='ts-item';it.tabIndex=0;it.setAttribute('role','button');it.setAttribute('aria-label','ดูภาพที่ '+(k+1));
 var ss=setOf(im);im.src=srcOf(im);if(ss){im.srcset=ss;im.sizes='(max-width:600px) 72px, 96px';}im.loading='lazy';
@@ -1087,8 +1089,8 @@ function generateAlbum() {
       '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<style>body{margin:0;padding:12px;font-family:sans-serif;background:#fff}</style></head><body>' +
       albumPreviewHtml(albumResult) +
-      '<scr' + 'ipt>function s(){parent.postMessage({albumH:document.documentElement.scrollHeight},"*")}' +
-      'addEventListener("load",s);addEventListener("resize",s);setTimeout(s,300)</scr' + 'ipt></body></html>'
+      '<scr' + 'ipt>function s(){parent.postMessage({albumH:document.body.offsetHeight},"*")}' +
+      'addEventListener("load",s);setTimeout(s,300);if(window.ResizeObserver)new ResizeObserver(s).observe(document.body)</scr' + 'ipt></body></html>'
     document.getElementById('btn-album-copy').style.display = 'flex'
     document.getElementById('album-status-text').textContent = `✓ Code พร้อมแล้ว · ${n} ภาพ`
     document.getElementById('album-status-detail').textContent = 'วางในแท็บ Text ของ Classic Editor'

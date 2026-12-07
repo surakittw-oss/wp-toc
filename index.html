@@ -144,7 +144,7 @@ textarea::placeholder{color:var(--tx3);font-size:13px}
 .btng-section{max-width:1280px;margin:0 auto;padding:24px 20px 48px}
 .link-section .page{padding:24px 20px 48px}
 .album-prev-wrap{border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:#fff;margin-bottom:14px}
-.album-prev{display:block;width:100%;height:auto;aspect-ratio:5/4;max-height:560px;border:0;background:#fff}
+.album-prev{display:block;width:100%;height:520px;border:0;background:#fff}
 .album-warn{background:rgba(230,34,39,0.07);border:1px solid var(--red-bd);border-radius:8px;padding:7px 11px;font-size:12px;color:var(--tx2);margin-top:10px}
 .btng-grid{display:grid;grid-template-columns:1fr 1fr}
 .btng-left{padding:20px 22px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:14px}
@@ -942,7 +942,7 @@ if(!document.getElementById('ts-album-css')){
 var css=[
 '.ts-album{margin:1.5em 0!important}',
 '.ts-album p{margin:0}',
-'.ts-album .ts-main{position:relative!important;touch-action:pan-y;user-select:none;background:#000;border-radius:8px;overflow:hidden;margin:0!important}',
+'.ts-album .ts-main{position:relative!important;touch-action:pan-y;user-select:none;background:#000;border-radius:0;overflow:hidden;margin:0!important}',
 '.ts-album .ts-main img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:3/2;object-fit:contain;margin:0!important;padding:0!important;border:0!important;cursor:zoom-in}',
 '.ts-album .ts-count{position:absolute!important;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff!important;font:13px/1.7 sans-serif!important;padding:0 10px;border-radius:12px;z-index:2}',
 '.ts-album .ts-btn{position:absolute!important;top:50%!important;transform:translateY(-50%);width:44px!important;height:44px!important;min-width:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.55)!important;color:#fff!important;font:24px/44px sans-serif!important;text-align:center;padding:0!important;cursor:pointer;z-index:2;box-shadow:none!important}',
@@ -950,7 +950,7 @@ var css=[
 '.ts-album .ts-prev{left:10px!important;right:auto!important}',
 '.ts-album .ts-next{right:10px!important;left:auto!important}',
 '.ts-album .ts-track{display:flex!important;gap:6px;overflow-x:auto;margin:8px 0 0!important;padding:0 0 4px!important;scroll-snap-type:x proximity;scrollbar-width:thin}',
-'.ts-album .ts-item{flex:0 0 96px!important;width:96px!important;cursor:pointer;scroll-snap-align:start;border-radius:6px;overflow:hidden;opacity:.5;outline:2px solid transparent;outline-offset:-2px}',
+'.ts-album .ts-item{flex:0 0 96px!important;width:96px!important;cursor:pointer;scroll-snap-align:start;border-radius:0;overflow:hidden;opacity:.5;outline:2px solid transparent;outline-offset:-2px}',
 '.ts-album .ts-item.on{opacity:1;outline-color:#111}',
 '.ts-album .ts-item img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:3/2;object-fit:cover;margin:0!important;padding:0!important;border:0!important}',
 '.ts-album [role=button]:focus-visible,.ts-album .ts-btn:focus-visible{outline:3px solid #2684ff;outline-offset:2px}',
@@ -1075,7 +1075,7 @@ function generateAlbum() {
     albumResult = buildAlbumCode(albumImgs)
     const n = albumImgs.length
     body.innerHTML = `
-      <div class="code-lbl">ตัวอย่างการแสดงผล</div>
+      <div class="code-lbl">ตัวอย่างการแสดงผล (ภาพ mockup)</div>
       <div class="album-prev-wrap"><iframe class="album-prev" id="album-prev" sandbox="allow-scripts" title="ตัวอย่างอัลบั้ม"></iframe></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <span class="code-lbl" style="margin-bottom:0">Code สำหรับวางในแท็บ Text</span>
@@ -1086,7 +1086,9 @@ function generateAlbum() {
     document.getElementById('album-prev').srcdoc =
       '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<style>body{margin:0;padding:12px;font-family:sans-serif;background:#fff}</style></head><body>' +
-      albumResult + '</body></html>'
+      albumPreviewHtml(albumResult) +
+      '<scr' + 'ipt>function s(){parent.postMessage({albumH:document.documentElement.scrollHeight},"*")}' +
+      'addEventListener("load",s);addEventListener("resize",s);setTimeout(s,300)</scr' + 'ipt></body></html>'
     document.getElementById('btn-album-copy').style.display = 'flex'
     document.getElementById('album-status-text').textContent = `✓ Code พร้อมแล้ว · ${n} ภาพ`
     document.getElementById('album-status-detail').textContent = 'วางในแท็บ Text ของ Classic Editor'
@@ -1095,6 +1097,36 @@ function generateAlbum() {
       document.getElementById('album-out-card').scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, 0)
 }
+
+// Preview: แทนภาพจริงด้วยภาพ mockup (ภาพจากเว็บจริงโหลดใน preview ไม่ได้) — ไม่กระทบ code ที่ copy
+const ALBUM_MOCK_COLORS = ['#2b2b2b','#3d4a5c','#5c4a3d','#3d5c4a','#4a3d5c','#5c3d45']
+function albumMockSrc(n, w, h) {
+  const bg = ALBUM_MOCK_COLORS[(n - 1) % ALBUM_MOCK_COLORS.length]
+  const fs = Math.round(Math.min(w, h) / 6)
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+    `<rect width="100%" height="100%" fill="${bg}"/>` +
+    `<path d="M0 ${h} L${w*0.35} ${h*0.55} L${w*0.55} ${h*0.75} L${w*0.75} ${h*0.45} L${w} ${h} Z" fill="#fff" fill-opacity=".08"/>` +
+    `<circle cx="${w*0.78}" cy="${h*0.25}" r="${Math.min(w,h)*0.08}" fill="#fff" fill-opacity=".12"/>` +
+    `<text x="50%" y="50%" fill="#fff" fill-opacity=".85" font-family="sans-serif" font-size="${fs}" font-weight="600" text-anchor="middle" dominant-baseline="middle">ภาพที่ ${n}</text></svg>`
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+}
+function albumPreviewHtml(code) {
+  let n = 0
+  return code.replace(/<img\b[^>]*>/gi, tag => {
+    n++
+    const w = +((tag.match(/\bwidth\s*=\s*["']?(\d+)/i) || [])[1]) || 850
+    const h = +((tag.match(/\bheight\s*=\s*["']?(\d+)/i) || [])[1]) || Math.round(w * 2 / 3)
+    return tag
+      .replace(/\s(?:data-lazy-src|data-src|data-lazy-srcset|data-srcset|srcset|sizes)\s*=\s*(["'])[^"']*\1/gi, '')
+      .replace(/\bsrc\s*=\s*(["'])[^"']*\1/i, `src="${albumMockSrc(n, w, h)}"`)
+  })
+}
+
+// ปรับความสูง preview ให้พอดีกับอัลบั้ม (รวมแถว thumbnail)
+window.addEventListener('message', e => {
+  const f = document.getElementById('album-prev')
+  if (f && e.source === f.contentWindow && e.data && e.data.albumH) f.style.height = Math.ceil(e.data.albumH) + 'px'
+})
 
 function copyAlbumOutput() {
   if (!albumResult) return

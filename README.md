@@ -11,6 +11,7 @@ Static web app สำหรับทีมเว็บ **The Standard** ใช�
 - **TOC Generator** — สร้าง TOC Block + H2 พร้อม `id=` และ style สีตามหมวดข่าว
 - **H2 Preview** — แสดง H2 style จริงๆ ทันทีก่อนกด Generate
 - **Button Generator** — สร้างปุ่ม HTML พร้อม preview real-time
+- **Photo Album** — สร้างอัลบั้มภาพ (`ts-album`) เลื่อนดู + thumbnail + ขยายภาพ จาก `<img>` หรือ URL ภาพ
 - **Google OAuth** — จำกัดการใช้งานเฉพาะอีเมล `@thestandard.co`
 
 ---
@@ -121,6 +122,7 @@ Vercel จะ deploy `index.html` เป็น static site โดยอัตโ
 | v1.1 | เพิ่ม H2 Preview panel + status bar |
 | v1.2 | เพิ่ม Google OAuth + user bar |
 | v1.3 | เพิ่มปุ่ม Clear (input + output) |
+| v1.4 | แทน Link Inserter ด้วย Photo Album generator (preview จริง + copy code) |
 
 ---
 

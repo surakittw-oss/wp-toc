@@ -1156,7 +1156,7 @@ function parseAlbumInput(raw, alt, dedupe) {
   out.forEach((it, i) => { it.tag = it.tag.replace('{ALT}', `${safeAlt} ${i + 1}`) })
   // เครดิตรวมจากโค้ดอัลบั้มเก่า
   const ac = raw.match(/<div\b[^>]*class=["'][^"']*ts-album[^"']*["'][^>]*>/i)
-  return { imgs: out, dup, albumCredit: ac ? albumAttr(ac[0], 'data-credit') : '' }
+  return { imgs: out, dup, albumCredit: ac ? albumAttr(ac[0], 'data-credit') : '', albumColor: ac ? albumAttr(ac[0], 'data-color').toLowerCase() : '' }
 }
 
 function renderAlbumItems() {
@@ -1185,7 +1185,7 @@ function albumAltToCaption() {
 function onAlbumInput() {
   const raw = document.getElementById('album-input').value
   const alt = document.getElementById('album-alt').value.trim()
-  const { imgs, dup, albumCredit } = parseAlbumInput(raw, alt, document.getElementById('album-dedupe').checked)
+  const { imgs, dup, albumCredit, albumColor } = parseAlbumInput(raw, alt, document.getElementById('album-dedupe').checked)
   albumItems = imgs
   imgs.forEach(it => {
     if (it.cap0 && !(albumCap[it.src] || '').trim()) albumCap[it.src] = it.cap0
@@ -1193,6 +1193,12 @@ function onAlbumInput() {
   })
   const cf = document.getElementById('album-credit')
   if (albumCredit && !cf.value.trim()) cf.value = albumCredit
+  // โค้ดอัลบั้มเก่ามีสีบ้าน → เลือกบ้านให้ตรงกัน
+  const oldCat = albumColor && Object.keys(ACCENT_COLORS).find(k => ACCENT_COLORS[k].toLowerCase() === albumColor)
+  if (oldCat && oldCat !== albumCat) {
+    albumCat = oldCat
+    document.querySelectorAll('#album-cat-grid .cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === oldCat))
+  }
   renderAlbumItems()
   document.getElementById('album-count').textContent = imgs.length + ' ภาพ'
   document.getElementById('album-detail').textContent = imgs.length + ' ภาพ' + (dup ? ` · ตัดซ้ำ ${dup}` : '')

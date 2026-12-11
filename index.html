@@ -145,6 +145,12 @@ textarea::placeholder{color:var(--tx3);font-size:13px}
 .link-section .page{padding:24px 20px 48px}
 .album-prev-wrap{border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:#fff;margin-bottom:14px}
 .album-prev{display:block;width:100%;height:520px;border:0;background:#fff}
+.al-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.al-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding-right:2px}
+.al-row{display:grid;grid-template-columns:20px 64px 1fr;gap:10px;align-items:start;padding:8px;border:1px solid var(--border);border-radius:10px}
+.al-num{font-family:var(--mono);font-size:11px;color:var(--tx3);padding-top:6px;text-align:right}
+.al-th{width:64px;height:48px;object-fit:cover;border-radius:6px;background:var(--border);display:block}
+.al-fields{display:flex;flex-direction:column;gap:6px;min-width:0}
 .album-warn{background:rgba(230,34,39,0.07);border:1px solid var(--red-bd);border-radius:8px;padding:7px 11px;font-size:12px;color:var(--tx2);margin-top:10px}
 .btng-grid{display:grid;grid-template-columns:1fr 1fr}
 .btng-left{padding:20px 22px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:14px}
@@ -501,10 +507,25 @@ button:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
           <span id="album-count" style="font-family:var(--mono);font-size:10px;color:var(--tx3)">0 ภาพ</span>
         </div>
         <div class="card-body">
+          <div>
+            <div class="lbl">เลือกหมวดข่าว — สีเส้นแคปชั่นและกรอบภาพที่เลือก</div>
+            <div class="cat-grid" id="album-cat-grid">
+              <button class="cat-btn active" data-cat="NEWS" style="--cat-color:#e62227"><div class="cat-icon"></div><span class="cat-name">NEWS</span></button>
+              <button class="cat-btn" data-cat="POP" style="--cat-color:#0000ff"><div class="cat-icon"></div><span class="cat-name">POP</span></button>
+              <button class="cat-btn" data-cat="WEALTH" style="--cat-color:#c19380"><div class="cat-icon"></div><span class="cat-name">WEALTH</span></button>
+              <button class="cat-btn" data-cat="LIFE" style="--cat-color:#555"><div class="cat-icon"></div><span class="cat-name">LIFE</span></button>
+              <button class="cat-btn" data-cat="SPORT" style="--cat-color:#ffa5f7"><div class="cat-icon"></div><span class="cat-name">SPORT</span></button>
+              <button class="cat-btn" data-cat="The Secret Sauce" style="--cat-color:#ffcd00"><div class="cat-icon"></div><span class="cat-name">The Secret Sauce</span></button>
+            </div>
+          </div>
           <div style="display:flex;flex-direction:column;gap:6px">
             <div class="lbl">ภาพ — วาง &lt;img&gt; จาก WordPress หรือ URL ภาพ (1 บรรทัด = 1 ภาพ)</div>
             <textarea id="album-input" style="min-height:220px" placeholder="รองรับ 2 แบบ (ผสมกันได้)&#10;&#10;1) &lt;img&gt; จาก Classic Editor (แท็บ Text)&#10;&lt;img class=&quot;alignnone size-full wp-image-123&quot; src=&quot;https://thestandard.co/wp-content/uploads/2026/12/photo-1.jpg&quot; alt=&quot;...&quot; width=&quot;850&quot; height=&quot;567&quot; /&gt;&#10;&#10;2) URL ภาพ&#10;https://thestandard.co/wp-content/uploads/2026/12/photo-2.jpg" oninput="onAlbumInput()"></textarea>
             <div class="char-row"><span id="album-detail">0 ภาพ</span><span>ข้อความอื่นจะถูกข้าม</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="lbl">เครดิตภาพ (ช่างภาพ) — ใช้กับทุกภาพ</div>
+            <input type="text" id="album-credit" class="fi" placeholder="เช่น ฐานิต สุดโต (แสดงเป็น ภาพ: ฐานิต สุดโต)" style="width:100%">
           </div>
           <div style="display:flex;flex-direction:column;gap:6px">
             <div class="lbl">คำอธิบายภาพ (alt) — ใช้กับภาพที่ไม่มี alt</div>
@@ -517,6 +538,13 @@ button:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
               <span class="toggle-slider"></span>
             </span>
           </label>
+          <div id="album-items-wrap" style="display:none;flex-direction:column;gap:8px">
+            <div class="al-head">
+              <div class="lbl" style="margin-bottom:0">แคปชั่น / เครดิต รายภาพ (ไม่บังคับ)</div>
+              <button type="button" class="btn-cp" onclick="albumAltToCaption()">ใช้ alt เป็นแคปชั่น</button>
+            </div>
+            <div class="al-list" id="album-items"></div>
+          </div>
         </div>
         <div class="btn-sticky-wrap">
           <button class="btn-gen" id="btn-album-gen" disabled onclick="generateAlbum()">
@@ -921,7 +949,7 @@ document.getElementById('input-text').addEventListener('input', function(){
 document.getElementById('btn-gen').addEventListener('click', generate)
 document.getElementById('cat-grid').addEventListener('click', function(e){
   const btn=e.target.closest('.cat-btn'); if(!btn) return
-  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'))
+  document.querySelectorAll('#cat-grid .cat-btn').forEach(b=>b.classList.remove('active'))
   btn.classList.add('active'); selectedCat=btn.dataset.cat
   // อัปเดต status-cat ทันที
   document.getElementById('status-cat').textContent=selectedCat
@@ -938,42 +966,68 @@ document.getElementById('cat-grid').addEventListener('click', function(e){
 // ══════════ PHOTO ALBUM ══════════
 // script ของอัลบั้ม (ตามต้นแบบ ts-album) — เก็บเป็น String.raw เพื่อไม่ให้ \n ใน CSS ถูกแปลง
 const ALBUM_SCRIPT = String.raw`(function(){
-if(!document.getElementById('ts-album-css')){
+if(!document.getElementById('ts-album-css2')){
 var css=[
 '.ts-album{margin:1.5em 0!important}',
 '.ts-album p{margin:0}',
-'.ts-album .ts-main{position:relative!important;touch-action:pan-y;user-select:none;background:#000;border-radius:0;overflow:hidden;margin:0!important}',
-'.ts-album .ts-main img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:80vh!important;aspect-ratio:auto;object-fit:contain;margin:0!important;padding:0!important;border:0!important;cursor:zoom-in}',
-'.ts-album .ts-count{position:absolute!important;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff!important;font:13px/1.7 sans-serif!important;padding:0 10px;border-radius:12px;z-index:2}',
-'.ts-album .ts-btn{position:absolute!important;top:50%!important;transform:translateY(-50%);width:44px!important;height:44px!important;min-width:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.55)!important;color:#fff!important;font:24px/44px sans-serif!important;text-align:center;padding:0!important;cursor:pointer;z-index:2;box-shadow:none!important}',
-'.ts-album .ts-btn:hover{background:rgba(0,0,0,.75)!important}',
-'.ts-album .ts-prev{left:10px!important;right:auto!important}',
-'.ts-album .ts-next{right:10px!important;left:auto!important}',
-'.ts-album .ts-track{display:flex!important;gap:6px;overflow-x:auto;margin:8px 0 0!important;padding:0 0 4px!important;scroll-snap-type:x proximity;scrollbar-width:thin}',
-'.ts-album .ts-item{flex:0 0 96px!important;width:96px!important;cursor:pointer;scroll-snap-align:start;border-radius:0;overflow:hidden;opacity:.5;outline:2px solid transparent;outline-offset:-2px}',
-'.ts-album .ts-item.on{opacity:1;outline-color:#111}',
-'.ts-album .ts-item img{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:3/2;object-fit:cover;margin:0!important;padding:0!important;border:0!important}',
-'.ts-album [role=button]:focus-visible,.ts-album .ts-btn:focus-visible{outline:3px solid #2684ff;outline-offset:2px}',
-'@media(max-width:600px){.ts-album .ts-btn{width:40px!important;height:40px!important;font-size:22px!important;line-height:40px!important}.ts-album .ts-item{flex-basis:72px!important;width:72px!important}}',
-'.ts-lb{position:fixed!important;inset:0;z-index:99999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}',
-'.ts-lb img{max-width:94vw!important;max-height:86vh!important;width:auto!important;height:auto!important;object-fit:contain;margin:0!important}',
-'.ts-lb-n{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#fff;font:14px/1.4 sans-serif}',
-'.ts-lb-b{position:absolute!important;width:44px!important;height:44px!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.18)!important;color:#fff!important;font:26px/44px sans-serif!important;text-align:center;padding:0!important;cursor:pointer;box-shadow:none!important}',
+'.ts-album .ts-main{position:relative!important;aspect-ratio:3/2;touch-action:pan-y;user-select:none;background:#1a1a1a;overflow:hidden;margin:0!important}',
+'.ts-album .ts-bg{position:absolute;top:-40px;right:-40px;bottom:-40px;left:-40px;background-size:cover;background-position:center;filter:blur(28px);transform:scale(1.1);opacity:.9}',
+'.ts-album .ts-main img{position:absolute!important;top:0;left:0;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain;margin:0!important;padding:0!important;border:0!important;cursor:zoom-in;z-index:1}',
+'.ts-album .ts-count{position:absolute!important;top:14px;right:14px;background:rgba(0,0,0,.55);color:#fff!important;font:600 15px/1 sans-serif!important;padding:8px 14px;border-radius:999px;z-index:3;letter-spacing:.5px}',
+'.ts-album .ts-btn{position:absolute!important;top:50%!important;transform:translateY(-50%);width:48px!important;height:48px!important;min-width:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:#fff!important;color:#111!important;padding:0!important;cursor:pointer;z-index:3;box-shadow:0 2px 10px rgba(0,0,0,.25)!important;display:flex!important;align-items:center;justify-content:center}',
+'.ts-album .ts-btn:hover{background:#f0f0f0!important}',
+'.ts-album .ts-prev{left:16px!important;right:auto!important}',
+'.ts-album .ts-next{right:16px!important;left:auto!important}',
+'.ts-album svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;display:block}',
+'.ts-album .ts-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:56px 76px 22px 24px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.7));pointer-events:none}',
+'.ts-album .ts-cap-in{border-left:4px solid #e62227;padding-left:14px}',
+'.ts-album .ts-cap-t{font-weight:600;font-size:18px;line-height:1.45;color:#fff!important;margin:0!important}',
+'.ts-album .ts-cap-c{font-size:14px;line-height:1.5;color:rgba(255,255,255,.85)!important;margin:4px 0 0!important}',
+'.ts-album .ts-fs{position:absolute!important;right:14px;bottom:14px;width:40px!important;height:40px!important;min-width:0!important;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.55)!important;color:#fff!important;padding:0!important;margin:0!important;cursor:pointer;z-index:3;display:flex!important;align-items:center;justify-content:center;box-shadow:none!important}',
+'.ts-album .ts-fs svg{width:18px;height:18px}',
+'.ts-album .ts-thumbs{display:flex!important;align-items:center;gap:10px;margin:12px 0 0!important}',
+'.ts-album .ts-tb{flex:0 0 auto;width:36px!important;height:36px!important;min-width:0!important;border:0!important;border-radius:50%!important;background:#fff!important;color:#111!important;padding:0!important;margin:0!important;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.2)!important;display:flex!important;align-items:center;justify-content:center}',
+'.ts-album .ts-tb svg{width:16px;height:16px}',
+'.ts-album .ts-track{flex:1 1 auto;min-width:0;display:flex!important;gap:8px;overflow-x:auto;padding:3px!important;margin:0!important;scroll-snap-type:x proximity;scrollbar-width:none}',
+'.ts-album .ts-track::-webkit-scrollbar{display:none}',
+'.ts-album .ts-item{flex:0 0 auto!important;height:76px;min-width:40px;cursor:pointer;scroll-snap-align:start;overflow:hidden;opacity:.6;outline:3px solid transparent;outline-offset:-3px;background:#eee}',
+'.ts-album .ts-item.on{opacity:1;outline-color:#e62227}',
+'.ts-album .ts-item img{display:block!important;height:100%!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important}',
+'.ts-album [role=button]:focus-visible,.ts-album button:focus-visible{outline:3px solid #2684ff;outline-offset:2px}',
+'@media(max-width:600px){.ts-album .ts-btn{width:40px!important;height:40px!important}.ts-album .ts-prev{left:10px!important}.ts-album .ts-next{right:10px!important}.ts-album .ts-cap{padding:40px 58px 14px 14px}.ts-album .ts-cap-in{border-left-width:3px;padding-left:10px}.ts-album .ts-cap-t{font-size:15px}.ts-album .ts-cap-c{font-size:12px}.ts-album .ts-count{top:10px;right:10px;font-size:13px!important;padding:6px 11px}.ts-album .ts-fs{right:10px;bottom:10px;width:36px!important;height:36px!important}.ts-album .ts-item{height:56px}.ts-album .ts-tb{display:none!important}}',
+'.ts-lb{position:fixed!important;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center}',
+'.ts-lb img{max-width:94vw!important;max-height:78vh!important;width:auto!important;height:auto!important;object-fit:contain;margin:0!important}',
+'.ts-lb-n{position:absolute;top:18px;left:18px;color:#fff;font:600 14px/1.4 sans-serif}',
+'.ts-lb-cap{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff;padding:0 70px}',
+'.ts-lb-cap p{margin:0!important;color:#fff!important;font-size:15px;line-height:1.5}',
+'.ts-lb-cap .ts-lb-c{opacity:.75;font-size:13px}',
+'.ts-lb-b{position:absolute!important;width:44px!important;height:44px!important;min-width:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.18)!important;color:#fff!important;padding:0!important;cursor:pointer;box-shadow:none!important;display:flex!important;align-items:center;justify-content:center}',
+'.ts-lb-b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;display:block}',
 '.ts-lb-x{top:12px;right:12px}.ts-lb-p{left:12px;top:50%;margin-top:-22px!important}.ts-lb-q{right:12px;top:50%;margin-top:-22px!important}'
 ].join('\n');
-var st=document.createElement('style');st.id='ts-album-css';st.textContent=css;document.head.appendChild(st);
+var st=document.createElement('style');st.id='ts-album-css2';st.textContent=css;document.head.appendChild(st);
 }
+var NS=['http:','','www.w3.org','2000','svg'].join('/');
+var IC={l:'M15 18l-6-6 6-6',r:'M9 18l6-6-6-6',fs:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',x:'M6 6l12 12M18 6L6 18'};
+function svg(d){var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');var p=document.createElementNS(NS,'path');p.setAttribute('d',d);s.appendChild(p);return s;}
 function srcOf(im){return im.getAttribute('data-lazy-src')||im.getAttribute('data-src')||im.getAttribute('src');}
 function setOf(im){return im.getAttribute('data-lazy-srcset')||im.getAttribute('data-srcset')||im.getAttribute('srcset');}
-function lightbox(imgs,start){
-var i=start,o=document.createElement('div'),im=document.createElement('img'),n=document.createElement('span'),prev=document.activeElement,ov=document.body.style.overflow,x0=null;
-o.className='ts-lb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','ดูภาพขยาย');n.className='ts-lb-n';
-function show(k){i=(k+imgs.length)%imgs.length;im.src=srcOf(imgs[i]);im.alt=imgs[i].alt;n.textContent=(i+1)+' / '+imgs.length;}
+function capOf(im){return im.getAttribute('data-caption')||'';}
+function credOf(im,a){return im.getAttribute('data-credit')||a.getAttribute('data-credit')||'';}
+function fillCap(box,im,a,c1,c2){box.textContent='';var t=capOf(im),c=credOf(im,a),e;
+if(t){e=document.createElement('p');e.className=c1;e.textContent=t;box.appendChild(e);}
+if(c){e=document.createElement('p');e.className=c2;e.textContent='ภาพ: '+c;box.appendChild(e);}
+return !!(t||c);}
+function lightbox(imgs,start,a){
+var i=start,o=document.createElement('div'),im=document.createElement('img'),n=document.createElement('span'),cp=document.createElement('div'),prev=document.activeElement,ov=document.body.style.overflow,x0=null;
+o.className='ts-lb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','ดูภาพขยาย');n.className='ts-lb-n';cp.className='ts-lb-cap';
+function show(k){i=(k+imgs.length)%imgs.length;im.src=srcOf(imgs[i]);im.alt=imgs[i].alt;n.textContent=(i+1)+' / '+imgs.length;fillCap(cp,imgs[i],a,'ts-lb-t','ts-lb-c');}
 function close(){document.removeEventListener('keydown',key);document.body.style.overflow=ov;o.remove();if(prev&&prev.focus)prev.focus();}
 function key(e){if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(i-1);else if(e.key==='ArrowRight')show(i+1);}
-function btn(t,c,l,f){var b=document.createElement('button');b.type='button';b.className='ts-lb-b '+c;b.textContent=t;b.setAttribute('aria-label',l);b.onclick=f;o.appendChild(b);return b;}
-o.appendChild(im);o.appendChild(n);
-var x=btn('×','ts-lb-x','ปิด',close);btn('‹','ts-lb-p','ภาพก่อนหน้า',function(){show(i-1);});btn('›','ts-lb-q','ภาพถัดไป',function(){show(i+1);});
+function btn(d,c,l,f){var b=document.createElement('button');b.type='button';b.className='ts-lb-b '+c;b.appendChild(svg(d));b.setAttribute('aria-label',l);b.onclick=f;o.appendChild(b);return b;}
+o.appendChild(im);o.appendChild(n);o.appendChild(cp);
+var x=btn(IC.x,'ts-lb-x','ปิด',close);
+if(imgs.length>1){btn(IC.l,'ts-lb-p','ภาพก่อนหน้า',function(){show(i-1);});btn(IC.r,'ts-lb-q','ภาพถัดไป',function(){show(i+1);});}
 o.addEventListener('click',function(e){if(e.target===o)close();});
 o.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
 o.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50)show(i+(d<0?1:-1));});
@@ -982,53 +1036,108 @@ document.addEventListener('keydown',key);document.body.style.overflow='hidden';d
 function init(){document.querySelectorAll('.ts-album').forEach(function(a){
 if(a.dataset.tsInit)return;a.dataset.tsInit='1';
 var imgs=[].slice.call(a.querySelectorAll('img')).filter(function(im){return !!srcOf(im);});if(!imgs.length)return;
-var m=document.createElement('div'),mi=document.createElement('img'),c=document.createElement('span'),tr=document.createElement('div'),cur=0,x0=null;
-m.className='ts-main';c.className='ts-count';c.setAttribute('aria-live','polite');tr.className='ts-track';
-m.appendChild(mi);m.appendChild(c);
+var m=document.createElement('div'),bg=document.createElement('div'),mi=document.createElement('img'),c=document.createElement('span'),cap=document.createElement('div'),ci=document.createElement('div'),fs=document.createElement('button'),th=document.createElement('div'),tr=document.createElement('div'),cur=0,x0=null,multi=imgs.length>1;
+var r=a.getAttribute('data-ratio');if(r)m.style.aspectRatio=r;
+var col=a.getAttribute('data-color'),bar=a.getAttribute('data-bar')||col;if(bar)ci.style.borderLeftColor=bar;
+m.className='ts-main';bg.className='ts-bg';c.className='ts-count';c.setAttribute('aria-live','polite');cap.className='ts-cap';ci.className='ts-cap-in';cap.appendChild(ci);
+fs.type='button';fs.className='ts-fs';fs.setAttribute('aria-label','ดูภาพขยาย');fs.appendChild(svg(IC.fs));fs.onclick=function(){lightbox(imgs,cur,a);};
+th.className='ts-thumbs';tr.className='ts-track';
+m.appendChild(bg);m.appendChild(mi);m.appendChild(cap);if(multi)m.appendChild(c);m.appendChild(fs);
 var items=imgs.map(function(im,k){
 var it=document.createElement('div');it.className='ts-item';it.tabIndex=0;it.setAttribute('role','button');it.setAttribute('aria-label','ดูภาพที่ '+(k+1));
-var ss=setOf(im);im.src=srcOf(im);if(ss){im.srcset=ss;im.sizes='(max-width:600px) 72px, 96px';}im.loading='lazy';
+var ss=setOf(im);im.src=srcOf(im);if(ss){im.srcset=ss;im.sizes='(max-width:600px) 120px, 180px';}im.loading='lazy';
 it.appendChild(im);tr.appendChild(it);
 it.onclick=function(){show(k);};
 it.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show(k);}};
 return it;});
-a.textContent='';a.appendChild(m);a.appendChild(tr);
+function tb(d,dir,l){var b=document.createElement('button');b.type='button';b.className='ts-tb';b.setAttribute('aria-label',l);b.appendChild(svg(d));b.onclick=function(){tr.scrollBy({left:dir*tr.clientWidth*0.8,behavior:'smooth'});};return b;}
+th.appendChild(tb(IC.l,-1,'เลื่อนภาพย่อยไปซ้าย'));th.appendChild(tr);th.appendChild(tb(IC.r,1,'เลื่อนภาพย่อยไปขวา'));
+a.textContent='';a.appendChild(m);if(multi)a.appendChild(th);
 function show(i,first){
-cur=(i+imgs.length)%imgs.length;var t=imgs[cur],ss=setOf(t);
+cur=(i+imgs.length)%imgs.length;var t=imgs[cur],ss=setOf(t),s=srcOf(t);
 mi.alt=t.alt;
 if(ss){mi.sizes='(max-width:760px) 100vw, 760px';mi.srcset=ss;}else{mi.removeAttribute('srcset');}
-mi.src=srcOf(t);
+mi.src=s;
+bg.style.backgroundImage='url("'+s.split('"').join('%22')+'")';
+cap.style.display=fillCap(ci,t,a,'ts-cap-t','ts-cap-c')?'':'none';
 c.textContent=(cur+1)+' / '+imgs.length;
-items.forEach(function(x,k){x.classList.toggle('on',k===cur);});
-tr.scrollTo({left:items[cur].offsetLeft-tr.offsetLeft-(tr.clientWidth-items[cur].clientWidth)/2,behavior:first?'auto':'smooth'});
+items.forEach(function(x,k){x.classList.toggle('on',k===cur);if(col)x.style.outlineColor=k===cur?col:'';});
+if(multi)tr.scrollTo({left:items[cur].offsetLeft-tr.offsetLeft-(tr.clientWidth-items[cur].clientWidth)/2,behavior:first?'auto':'smooth'});
 }
-[['‹','ts-prev',-1,'ภาพก่อนหน้า'],['›','ts-next',1,'ภาพถัดไป']].forEach(function(b){
-var e=document.createElement('button');e.type='button';e.className='ts-btn '+b[1];e.textContent=b[0];e.setAttribute('aria-label',b[3]);
+if(multi){[[IC.l,'ts-prev',-1,'ภาพก่อนหน้า'],[IC.r,'ts-next',1,'ภาพถัดไป']].forEach(function(b){
+var e=document.createElement('button');e.type='button';e.className='ts-btn '+b[1];e.appendChild(svg(b[0]));e.setAttribute('aria-label',b[3]);
 e.onclick=function(){show(cur+b[2]);};m.appendChild(e);});
 m.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
-m.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)show(cur+(d<0?1:-1));});
-mi.onclick=function(){lightbox(imgs,cur);};
+m.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)show(cur+(d<0?1:-1));});}
+mi.onclick=function(){lightbox(imgs,cur,a);};
 show(0,true);
 });}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();`
-let albumImgs = []
+let albumItems = []
 let albumResult = ''
+let albumCap = {}   // src → แคปชั่น
+let albumCred = {}  // src → เครดิตรายภาพ (ว่าง = ใช้เครดิตรวม)
+let albumListKey = ''
+let albumCat = 'NEWS'
+document.getElementById('album-cat-grid').addEventListener('click', function (e) {
+  const btn = e.target.closest('.cat-btn'); if (!btn) return
+  this.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active'); albumCat = btn.dataset.cat
+  if (albumResult) {
+    document.getElementById('album-status-text').textContent = 'หมวดเปลี่ยนแล้ว — กด สร้างอัลบั้ม ใหม่เพื่ออัปเดตสี'
+    document.getElementById('album-status-detail').textContent = albumCat
+  }
+})
+
+function albumEsc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+}
+function albumDecode(s) {
+  const ta = document.createElement('textarea'); ta.innerHTML = s; return ta.value
+}
+function albumAttr(tag, name) {
+  const m = tag.match(new RegExp('\\b' + name + '\\s*=\\s*(["\'])([\\s\\S]*?)\\1', 'i'))
+  return m ? albumDecode(m[2]) : ''
+}
+function albumSrcIn(html) {
+  const m = html.match(/<img\b[^>]*?\b(?:data-lazy-src|data-src|src)\s*=\s*["']([^"']+)["']/i)
+  return m ? m[1] : ''
+}
 
 function parseAlbumInput(raw, alt, dedupe) {
+  // แคปชั่นจาก [caption]…[/caption] (แท็บ Text) และ <figure><figcaption> 
+  const caps = {}
+  raw.replace(/\[caption[^\]]*\]([\s\S]*?)\[\/caption\]/gi, (all, inner) => {
+    const s = albumSrcIn(inner)
+    const t = inner.replace(/<img\b[^>]*>/gi, '').replace(/<[^>]+>/g, '').trim()
+    if (s && t) caps[s] = albumDecode(t)
+    return all
+  })
+  raw.replace(/<figure\b[\s\S]*?<\/figure>/gi, all => {
+    const s = albumSrcIn(all), fc = all.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/i)
+    if (s && fc) { const t = fc[1].replace(/<[^>]+>/g, '').trim(); if (t) caps[s] = albumDecode(t) }
+    return all
+  })
   // ลบ tag อื่นที่ไม่ใช่ <img> (เช่น <a href="ภาพใหญ่">, <p>, [caption]) เพื่อไม่ให้ URL ใน href ถูกนับซ้ำ
-  const txt = raw.replace(/<(?!img\b)[^>]*>/gi, ' ').replace(/\[\/?caption[^\]]*\]/gi, ' ')
+  const txt = raw.replace(/<figcaption[\s\S]*?<\/figcaption>/gi, ' ')
+    .replace(/<(?!img\b)[^>]*>/gi, ' ').replace(/\[\/?caption[^\]]*\]/gi, ' ')
   const re = /<img\b[^>]*>|https?:\/\/[^\s"'<>]+/gi
   const out = [], seen = new Set()
   let m, dup = 0
   while ((m = re.exec(txt))) {
     const tok = m[0]
-    let tag, src
+    let tag, src, cap0 = '', cred0 = '', w = 0, h = 0
     if (/^<img/i.test(tok)) {
       const sm = tok.match(/\b(?:data-lazy-src|data-src|src)\s*=\s*["']([^"']+)["']/i)
       if (!sm) continue
       src = sm[1]
-      tag = tok.replace(/\s*\/?>$/, ' />')
+      // ดึงแคปชั่น/เครดิตเดิม (กรณีวางโค้ดอัลบั้มเก่ากลับมาแก้) แล้วลบออกจาก tag
+      cap0 = albumAttr(tok, 'data-caption') || caps[src] || ''
+      cred0 = albumAttr(tok, 'data-credit')
+      w = +albumAttr(tok, 'width') || 0
+      h = +albumAttr(tok, 'height') || 0
+      tag = tok.replace(/\s+data-(?:caption|credit)\s*=\s*(["'])[\s\S]*?\1/gi, '').replace(/\s*\/?>$/, ' />')
       // ไม่มี alt หรือ alt ว่าง → ใส่ alt ที่กรอก
       if (alt) {
         if (!/\balt\s*=/i.test(tag)) tag = tag.replace(/\s*\/>$/, ` alt="{ALT}" />`)
@@ -1040,31 +1149,83 @@ function parseAlbumInput(raw, alt, dedupe) {
     }
     if (dedupe && seen.has(src)) { dup++; continue }
     seen.add(src)
-    out.push(tag)
+    out.push({ tag, src, w, h, cap0, cred0 })
   }
   // เติมเลขลำดับให้ alt ที่กรอก (ตามตัวอย่าง: "ชื่อข่าว 1", "ชื่อข่าว 2")
-  const safeAlt = alt.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-  return { imgs: out.map((t, i) => t.replace('{ALT}', `${safeAlt} ${i + 1}`)), dup }
+  const safeAlt = albumEsc(alt)
+  out.forEach((it, i) => { it.tag = it.tag.replace('{ALT}', `${safeAlt} ${i + 1}`) })
+  // เครดิตรวมจากโค้ดอัลบั้มเก่า
+  const ac = raw.match(/<div\b[^>]*class=["'][^"']*ts-album[^"']*["'][^>]*>/i)
+  return { imgs: out, dup, albumCredit: ac ? albumAttr(ac[0], 'data-credit') : '' }
+}
+
+function renderAlbumItems() {
+  const wrap = document.getElementById('album-items-wrap')
+  const key = albumItems.map(it => it.src).join('\n')
+  wrap.style.display = albumItems.length ? 'flex' : 'none'
+  if (key === albumListKey) return   // รายการภาพเดิม → ไม่ต้องสร้างใหม่ (ไม่เสีย focus ตอนพิมพ์)
+  albumListKey = key
+  document.getElementById('album-items').innerHTML = albumItems.map((it, i) => `
+    <div class="al-row">
+      <div class="al-num">${i + 1}</div>
+      <img class="al-th" src="${albumEsc(it.src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
+      <div class="al-fields">
+        <input type="text" class="fi" placeholder="แคปชั่นภาพที่ ${i + 1}" value="${albumEsc(albumCap[it.src] || '')}" oninput="albumCap[albumItems[${i}].src]=this.value">
+        <input type="text" class="fi" placeholder="เครดิตเฉพาะภาพนี้ (เว้นว่าง = ใช้เครดิตรวม)" value="${albumEsc(albumCred[it.src] || '')}" oninput="albumCred[albumItems[${i}].src]=this.value">
+      </div>
+    </div>`).join('')
+}
+
+function albumAltToCaption() {
+  albumItems.forEach(it => { if (!(albumCap[it.src] || '').trim()) albumCap[it.src] = albumAttr(it.tag, 'alt') })
+  albumListKey = ''; renderAlbumItems()
+  showToast('ใส่ alt เป็นแคปชั่นแล้ว (เฉพาะภาพที่ยังไม่มีแคปชั่น)')
 }
 
 function onAlbumInput() {
   const raw = document.getElementById('album-input').value
   const alt = document.getElementById('album-alt').value.trim()
-  const { imgs, dup } = parseAlbumInput(raw, alt, document.getElementById('album-dedupe').checked)
-  albumImgs = imgs
+  const { imgs, dup, albumCredit } = parseAlbumInput(raw, alt, document.getElementById('album-dedupe').checked)
+  albumItems = imgs
+  imgs.forEach(it => {
+    if (it.cap0 && !(albumCap[it.src] || '').trim()) albumCap[it.src] = it.cap0
+    if (it.cred0 && !(albumCred[it.src] || '').trim()) albumCred[it.src] = it.cred0
+  })
+  const cf = document.getElementById('album-credit')
+  if (albumCredit && !cf.value.trim()) cf.value = albumCredit
+  renderAlbumItems()
   document.getElementById('album-count').textContent = imgs.length + ' ภาพ'
   document.getElementById('album-detail').textContent = imgs.length + ' ภาพ' + (dup ? ` · ตัดซ้ำ ${dup}` : '')
   document.getElementById('btn-album-gen').disabled = !imgs.length
   document.getElementById('btn-album-clear').style.display = (raw.length || alt.length) ? 'flex' : 'none'
 }
 
-function buildAlbumCode(imgs) {
-  return '<div class="ts-album">\n' + imgs.join('\n') + '\n</div>\n<script>\n' + ALBUM_SCRIPT + '\n</scr' + 'ipt>'
+function albumCleanCredit(s) {
+  return String(s || '').trim().replace(/^ภาพ\s*[:：]\s*/, '').trim()
+}
+
+function buildAlbumCode(items) {
+  // สัดส่วนกรอบ = ขนาดภาพแนวนอนที่พบมากที่สุด (ภาพแนวตั้งจะมีพื้นหลังเบลอด้านข้าง)
+  const cnt = {}; let ratio = '', best = 0
+  items.forEach(it => { if (it.w && it.h && it.w >= it.h) { const k = it.w + ' / ' + it.h; cnt[k] = (cnt[k] || 0) + 1; if (cnt[k] > best) { best = cnt[k]; ratio = k } } })
+  const credit = albumCleanCredit(document.getElementById('album-credit').value)
+  // สีตามหมวด (เหมือน TOC) — LIFE เป็นสีดำ จึงใช้เส้นแคปชั่นสีขาวให้เห็นบนพื้นมืด
+  const color = ACCENT_COLORS[albumCat] || '#e62227'
+  const barAttr = albumCat === 'LIFE' ? ' data-bar="#ffffff"' : ''
+  const open = '<div class="ts-album"' + (ratio ? ` data-ratio="${ratio}"` : '') + ` data-color="${color}"` + barAttr + (credit ? ` data-credit="${albumEsc(credit)}"` : '') + '>'
+  const tags = items.map(it => {
+    const cap = (albumCap[it.src] || '').trim(), cr = albumCleanCredit(albumCred[it.src])
+    let add = ''
+    if (cap) add += ` data-caption="${albumEsc(cap)}"`
+    if (cr) add += ` data-credit="${albumEsc(cr)}"`
+    return it.tag.replace(/\s*\/>$/, add + ' />')
+  })
+  return open + '\n' + tags.join('\n') + '\n</div>\n<script>\n' + ALBUM_SCRIPT + '\n</scr' + 'ipt>'
 }
 
 function generateAlbum() {
   onAlbumInput()
-  if (!albumImgs.length) return
+  if (!albumItems.length) return
   const body = document.getElementById('album-output-body')
   body.innerHTML = '<div class="empty"><div class="empty-icon">⟳</div><div>กำลังสร้างอัลบั้ม...</div></div>'
   document.getElementById('album-status-bar').style.display = 'flex'
@@ -1072,8 +1233,8 @@ function generateAlbum() {
   document.getElementById('btn-album-copy').style.display = 'none'
 
   setTimeout(() => {
-    albumResult = buildAlbumCode(albumImgs)
-    const n = albumImgs.length
+    albumResult = buildAlbumCode(albumItems)
+    const n = albumItems.length
     body.innerHTML = `
       <div class="code-lbl">ตัวอย่างการแสดงผล (ภาพ mockup)</div>
       <div class="album-prev-wrap"><iframe class="album-prev" id="album-prev" sandbox="allow-scripts" title="ตัวอย่างอัลบั้ม"></iframe></div>
@@ -1136,7 +1297,10 @@ function copyAlbumOutput() {
 function clearAlbum() {
   document.getElementById('album-input').value = ''
   document.getElementById('album-alt').value = ''
-  albumImgs = []; albumResult = ''
+  albumItems = []; albumResult = ''; albumCap = {}; albumCred = {}; albumListKey = ''
+  document.getElementById('album-credit').value = ''
+  document.getElementById('album-items').innerHTML = ''
+  document.getElementById('album-items-wrap').style.display = 'none'
   document.getElementById('album-count').textContent = '0 ภาพ'
   document.getElementById('album-detail').textContent = '0 ภาพ'
   document.getElementById('btn-album-gen').disabled = true

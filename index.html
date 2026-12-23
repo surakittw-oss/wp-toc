@@ -1381,7 +1381,8 @@ previewBtn()
   <div id="g_id_onload"
     data-client_id="854069548103-irlnb9kg3o3tl1v8kjmgrdsu2pkn72gn.apps.googleusercontent.com"
     data-callback="onGoogleLogin"
-    data-auto_prompt="false">
+    data-auto_prompt="false"
+    data-use_fedcm_for_button="true">
   </div>
   <div class="g_id_signin"
     data-type="standard"
@@ -1391,12 +1392,20 @@ previewBtn()
     data-logo_alignment="left">
   </div>
 
+  <p class="lw-sub" style="margin-top:12px;font-size:12px;opacity:.7">กดปุ่มแล้วไม่มีอะไรขึ้น? ให้อนุญาตป๊อปอัปและการลงชื่อเข้าใช้ของบุคคลที่สามสำหรับเว็บนี้</p>
+
   <div id="login-error"></div>
 </div>
 
 <script>
 const ALLOWED_DOMAIN = 'thestandard.co'
 const SESSION_KEY    = 'toc_auth_email'
+
+// JWT เป็น base64url + UTF-8 ต้องแปลงก่อนใช้ atob
+function decodeJwt(token) {
+  const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))))
+}
 
 // แสดงรูปโปรไฟล์ + email + ปุ่ม logout ใน header
 function showUserBar(email, picture) {
@@ -1435,7 +1444,7 @@ function logout() {
 // Google OAuth callback
 function onGoogleLogin(response) {
   try {
-    const payload = JSON.parse(atob(response.credential.split('.')[1]))
+    const payload = decodeJwt(response.credential)
     if (payload.hd === ALLOWED_DOMAIN) {
       sessionStorage.setItem(SESSION_KEY, payload.email)
       sessionStorage.setItem(SESSION_KEY + '_pic', payload.picture || '')
